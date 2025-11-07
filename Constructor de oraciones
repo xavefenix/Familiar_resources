@@ -1,0 +1,565 @@
+import React, { useState } from 'react';
+import { BookOpen, Shuffle } from 'lucide-react';
+
+const EnglishVisualBuilder = () => {
+  const [selectedTense, setSelectedTense] = useState('present-simple');
+  const [useIrregular, setUseIrregular] = useState(false);
+
+  const shapes = {
+    subject: { color: 'bg-green-500', shape: 'rounded-full', label: 'Sujeto' },
+    verb: { color: 'bg-blue-500', shape: 'rounded-r-full', label: 'Verbo' },
+    complement: { color: 'bg-yellow-400', shape: 'rounded', label: 'Complemento' },
+    auxiliary: { color: 'bg-white border-4 border-gray-400', shape: 'rounded', label: 'Auxiliar' },
+    negative: { color: 'bg-red-500', shape: 'rounded', label: 'Negación' },
+    have: { color: 'bg-purple-500', shape: 'rounded-full', label: 'Have' },
+    participle: { color: 'bg-orange-400', shape: 'rounded-lg transform skew-x-12', label: 'Participio/Gerundio' }
+  };
+
+  const tenses = {
+    'present-simple': {
+      name: 'Present Simple',
+      usage: '🕐 Lo usamos para hablar de cosas que hacemos todos los días o que son siempre verdad (como "El sol sale por el este")',
+      regular: { base: 'play', third: 'plays', complement: 'football' },
+      irregular: { base: 'write', third: 'writes', complement: 'a letter' },
+      getBlocks: (isIrr) => {
+        const v = isIrr ? tenses['present-simple'].irregular : tenses['present-simple'].regular;
+        return {
+          affirmative: [
+            { type: 'subject', text: 'I / You / We / They' },
+            { type: 'verb', text: v.base },
+            { type: 'complement', text: v.complement }
+          ],
+          affirmative3rd: [
+            { type: 'subject', text: 'He / She / It' },
+            { type: 'verb', text: v.third },
+            { type: 'complement', text: v.complement }
+          ],
+          negative: [
+            { type: 'subject', text: 'I / You / We / They' },
+            { type: 'auxiliary', text: "don't" },
+            { type: 'verb', text: v.base },
+            { type: 'complement', text: v.complement }
+          ],
+          negative3rd: [
+            { type: 'subject', text: 'He / She / It' },
+            { type: 'auxiliary', text: "doesn't" },
+            { type: 'verb', text: v.base },
+            { type: 'complement', text: v.complement }
+          ],
+          interrogative: [
+            { type: 'auxiliary', text: 'Do' },
+            { type: 'subject', text: 'I / you / we / they' },
+            { type: 'verb', text: v.base },
+            { type: 'complement', text: v.complement + '?' }
+          ],
+          interrogative3rd: [
+            { type: 'auxiliary', text: 'Does' },
+            { type: 'subject', text: 'he / she / it' },
+            { type: 'verb', text: v.base },
+            { type: 'complement', text: v.complement + '?' }
+          ]
+        };
+      }
+    },
+    'present-continuous': {
+      name: 'Present Continuous',
+      usage: '🎬 Lo usamos cuando algo está pasando AHORA MISMO (como "Estoy hablando contigo en este momento")',
+      regular: { gerund: 'playing', complement: 'football' },
+      irregular: { gerund: 'writing', complement: 'a letter' },
+      getBlocks: (isIrr) => {
+        const v = isIrr ? tenses['present-continuous'].irregular : tenses['present-continuous'].regular;
+        return {
+          affirmative: [
+            { type: 'subject', text: 'I' },
+            { type: 'auxiliary', text: 'am' },
+            { type: 'participle', text: v.gerund },
+            { type: 'complement', text: v.complement }
+          ],
+          affirmative3rd: [
+            { type: 'subject', text: 'He / She / It' },
+            { type: 'auxiliary', text: 'is' },
+            { type: 'participle', text: v.gerund },
+            { type: 'complement', text: v.complement }
+          ],
+          affirmativePlural: [
+            { type: 'subject', text: 'We / You / They' },
+            { type: 'auxiliary', text: 'are' },
+            { type: 'participle', text: v.gerund },
+            { type: 'complement', text: v.complement }
+          ],
+          negative: [
+            { type: 'subject', text: 'I' },
+            { type: 'auxiliary', text: 'am' },
+            { type: 'negative', text: 'not' },
+            { type: 'participle', text: v.gerund },
+            { type: 'complement', text: v.complement }
+          ],
+          interrogative: [
+            { type: 'auxiliary', text: 'Am' },
+            { type: 'subject', text: 'I' },
+            { type: 'participle', text: v.gerund },
+            { type: 'complement', text: v.complement + '?' }
+          ]
+        };
+      }
+    },
+    'present-perfect': {
+      name: 'Present Perfect',
+      usage: '✅ Lo usamos cuando algo pasó en el pasado pero todavía es importante ahora (como "He comido, así que no tengo hambre")',
+      regular: { participle: 'played', complement: 'football' },
+      irregular: { participle: 'written', complement: 'a letter' },
+      getBlocks: (isIrr) => {
+        const v = isIrr ? tenses['present-perfect'].irregular : tenses['present-perfect'].regular;
+        return {
+          affirmative: [
+            { type: 'subject', text: 'I / You / We / They' },
+            { type: 'have', text: 'have' },
+            { type: 'participle', text: v.participle },
+            { type: 'complement', text: v.complement }
+          ],
+          affirmative3rd: [
+            { type: 'subject', text: 'He / She / It' },
+            { type: 'have', text: 'has' },
+            { type: 'participle', text: v.participle },
+            { type: 'complement', text: v.complement }
+          ],
+          negative: [
+            { type: 'subject', text: 'I / You / We / They' },
+            { type: 'have', text: 'have' },
+            { type: 'negative', text: 'not' },
+            { type: 'participle', text: v.participle },
+            { type: 'complement', text: v.complement }
+          ],
+          interrogative: [
+            { type: 'have', text: 'Have' },
+            { type: 'subject', text: 'you' },
+            { type: 'participle', text: v.participle },
+            { type: 'complement', text: v.complement + '?' }
+          ]
+        };
+      }
+    },
+    'past-simple': {
+      name: 'Past Simple',
+      usage: '📅 Lo usamos para cosas que pasaron y terminaron en el pasado (como "Ayer jugué al fútbol")',
+      regular: { past: 'played', base: 'play', complement: 'football' },
+      irregular: { past: 'wrote', base: 'write', complement: 'a letter' },
+      getBlocks: (isIrr) => {
+        const v = isIrr ? tenses['past-simple'].irregular : tenses['past-simple'].regular;
+        return {
+          affirmative: [
+            { type: 'subject', text: 'I / You / He / She' },
+            { type: 'verb', text: v.past },
+            { type: 'complement', text: v.complement }
+          ],
+          negative: [
+            { type: 'subject', text: 'I / You / He / She' },
+            { type: 'auxiliary', text: "didn't" },
+            { type: 'verb', text: v.base },
+            { type: 'complement', text: v.complement }
+          ],
+          interrogative: [
+            { type: 'auxiliary', text: 'Did' },
+            { type: 'subject', text: 'you' },
+            { type: 'verb', text: v.base },
+            { type: 'complement', text: v.complement + '?' }
+          ]
+        };
+      }
+    },
+    'past-continuous': {
+      name: 'Past Continuous',
+      usage: '⏳ Lo usamos cuando algo estaba pasando en un momento del pasado (como "Ayer a las 5 estaba jugando")',
+      regular: { gerund: 'playing', complement: 'football' },
+      irregular: { gerund: 'writing', complement: 'a letter' },
+      getBlocks: (isIrr) => {
+        const v = isIrr ? tenses['past-continuous'].irregular : tenses['past-continuous'].regular;
+        return {
+          affirmative: [
+            { type: 'subject', text: 'I / He / She' },
+            { type: 'auxiliary', text: 'was' },
+            { type: 'participle', text: v.gerund },
+            { type: 'complement', text: v.complement }
+          ],
+          affirmativePlural: [
+            { type: 'subject', text: 'We / You / They' },
+            { type: 'auxiliary', text: 'were' },
+            { type: 'participle', text: v.gerund },
+            { type: 'complement', text: v.complement }
+          ],
+          negative: [
+            { type: 'subject', text: 'I / He / She' },
+            { type: 'auxiliary', text: 'was' },
+            { type: 'negative', text: 'not' },
+            { type: 'participle', text: v.gerund },
+            { type: 'complement', text: v.complement }
+          ],
+          interrogative: [
+            { type: 'auxiliary', text: 'Was' },
+            { type: 'subject', text: 'he' },
+            { type: 'participle', text: v.gerund },
+            { type: 'complement', text: v.complement + '?' }
+          ]
+        };
+      }
+    },
+    'past-perfect': {
+      name: 'Past Perfect',
+      usage: '🔙 Lo usamos cuando algo pasó ANTES de otra cosa en el pasado (como "Cuando llegué, el partido ya había empezado")',
+      regular: { participle: 'played', complement: 'football' },
+      irregular: { participle: 'written', complement: 'a letter' },
+      getBlocks: (isIrr) => {
+        const v = isIrr ? tenses['past-perfect'].irregular : tenses['past-perfect'].regular;
+        return {
+          affirmative: [
+            { type: 'subject', text: 'I / You / He / She' },
+            { type: 'have', text: 'had' },
+            { type: 'participle', text: v.participle },
+            { type: 'complement', text: v.complement }
+          ],
+          negative: [
+            { type: 'subject', text: 'I / You / He / She' },
+            { type: 'have', text: 'had' },
+            { type: 'negative', text: 'not' },
+            { type: 'participle', text: v.participle },
+            { type: 'complement', text: v.complement }
+          ],
+          interrogative: [
+            { type: 'have', text: 'Had' },
+            { type: 'subject', text: 'you' },
+            { type: 'participle', text: v.participle },
+            { type: 'complement', text: v.complement + '?' }
+          ]
+        };
+      }
+    },
+    'future-simple': {
+      name: 'Future Simple (will)',
+      usage: '🔮 Lo usamos para cosas que pasarán en el futuro, especialmente decisiones que tomamos en el momento (como "Vale, te ayudaré")',
+      regular: { base: 'play', complement: 'football' },
+      irregular: { base: 'write', complement: 'a letter' },
+      getBlocks: (isIrr) => {
+        const v = isIrr ? tenses['future-simple'].irregular : tenses['future-simple'].regular;
+        return {
+          affirmative: [
+            { type: 'subject', text: 'I / You / He / She' },
+            { type: 'auxiliary', text: 'will' },
+            { type: 'verb', text: v.base },
+            { type: 'complement', text: v.complement }
+          ],
+          negative: [
+            { type: 'subject', text: 'I / You / He / She' },
+            { type: 'auxiliary', text: 'will' },
+            { type: 'negative', text: 'not' },
+            { type: 'verb', text: v.base },
+            { type: 'complement', text: v.complement }
+          ],
+          interrogative: [
+            { type: 'auxiliary', text: 'Will' },
+            { type: 'subject', text: 'you' },
+            { type: 'verb', text: v.base },
+            { type: 'complement', text: v.complement + '?' }
+          ]
+        };
+      }
+    },
+    'future-going-to': {
+      name: 'Future (going to)',
+      usage: '📝 Lo usamos para planes que ya hemos decidido (como "Mañana voy a jugar al fútbol con mis amigos")',
+      regular: { base: 'play', complement: 'football' },
+      irregular: { base: 'write', complement: 'a letter' },
+      getBlocks: (isIrr) => {
+        const v = isIrr ? tenses['future-going-to'].irregular : tenses['future-going-to'].regular;
+        return {
+          affirmative: [
+            { type: 'subject', text: 'I' },
+            { type: 'auxiliary', text: 'am going to' },
+            { type: 'verb', text: v.base },
+            { type: 'complement', text: v.complement }
+          ],
+          affirmative3rd: [
+            { type: 'subject', text: 'He / She / It' },
+            { type: 'auxiliary', text: 'is going to' },
+            { type: 'verb', text: v.base },
+            { type: 'complement', text: v.complement }
+          ],
+          negative: [
+            { type: 'subject', text: 'I' },
+            { type: 'auxiliary', text: 'am' },
+            { type: 'negative', text: 'not' },
+            { type: 'auxiliary', text: 'going to' },
+            { type: 'verb', text: v.base },
+            { type: 'complement', text: v.complement }
+          ],
+          interrogative: [
+            { type: 'auxiliary', text: 'Am' },
+            { type: 'subject', text: 'I' },
+            { type: 'auxiliary', text: 'going to' },
+            { type: 'verb', text: v.base },
+            { type: 'complement', text: v.complement + '?' }
+          ]
+        };
+      }
+    },
+    'future-continuous': {
+      name: 'Future Continuous',
+      usage: '🌅 Lo usamos cuando algo estará pasando en un momento del futuro (como "Mañana a las 5 estaré jugando")',
+      regular: { gerund: 'playing', complement: 'football' },
+      irregular: { gerund: 'writing', complement: 'a letter' },
+      getBlocks: (isIrr) => {
+        const v = isIrr ? tenses['future-continuous'].irregular : tenses['future-continuous'].regular;
+        return {
+          affirmative: [
+            { type: 'subject', text: 'I / You / He / She' },
+            { type: 'auxiliary', text: 'will be' },
+            { type: 'participle', text: v.gerund },
+            { type: 'complement', text: v.complement }
+          ],
+          negative: [
+            { type: 'subject', text: 'I / You / He / She' },
+            { type: 'auxiliary', text: 'will' },
+            { type: 'negative', text: 'not' },
+            { type: 'auxiliary', text: 'be' },
+            { type: 'participle', text: v.gerund },
+            { type: 'complement', text: v.complement }
+          ],
+          interrogative: [
+            { type: 'auxiliary', text: 'Will' },
+            { type: 'subject', text: 'you' },
+            { type: 'auxiliary', text: 'be' },
+            { type: 'participle', text: v.gerund },
+            { type: 'complement', text: v.complement + '?' }
+          ]
+        };
+      }
+    },
+    'future-perfect': {
+      name: 'Future Perfect',
+      usage: '🏁 Lo usamos cuando algo se habrá completado antes de un momento del futuro (como "Para mañana habré terminado los deberes")',
+      regular: { participle: 'played', complement: 'football' },
+      irregular: { participle: 'written', complement: 'a letter' },
+      getBlocks: (isIrr) => {
+        const v = isIrr ? tenses['future-perfect'].irregular : tenses['future-perfect'].regular;
+        return {
+          affirmative: [
+            { type: 'subject', text: 'I / You / He / She' },
+            { type: 'auxiliary', text: 'will' },
+            { type: 'have', text: 'have' },
+            { type: 'participle', text: v.participle },
+            { type: 'complement', text: v.complement }
+          ],
+          negative: [
+            { type: 'subject', text: 'I / You / He / She' },
+            { type: 'auxiliary', text: 'will' },
+            { type: 'negative', text: 'not' },
+            { type: 'have', text: 'have' },
+            { type: 'participle', text: v.participle },
+            { type: 'complement', text: v.complement }
+          ],
+          interrogative: [
+            { type: 'auxiliary', text: 'Will' },
+            { type: 'subject', text: 'you' },
+            { type: 'have', text: 'have' },
+            { type: 'participle', text: v.participle },
+            { type: 'complement', text: v.complement + '?' }
+          ]
+        };
+      }
+    }
+  };
+
+  const ShapeBlock = ({ type, text }) => {
+    const shape = shapes[type];
+    const baseClasses = `${shape.color} ${shape.shape} px-4 py-3 font-bold text-gray-800 shadow-lg transition-transform hover:scale-105 hover:shadow-xl flex items-center justify-center min-h-[60px]`;
+    
+    return (
+      <div className="relative">
+        <div className={baseClasses}>
+          <span className={type === 'participle' ? 'transform -skew-x-12' : ''}>
+            {text}
+          </span>
+        </div>
+        <div className="text-xs text-center mt-1 text-gray-600 font-semibold">
+          {shape.label}
+        </div>
+      </div>
+    );
+  };
+
+  const SentenceRow = ({ blocks, label, bgColor }) => (
+    <div className={`${bgColor} rounded-lg p-4 mb-4`}>
+      <h3 className="text-lg font-bold mb-3 text-gray-800">{label}</h3>
+      <div className="flex flex-wrap gap-3 items-center">
+        {blocks.map((block, idx) => (
+          <React.Fragment key={idx}>
+            <ShapeBlock type={block.type} text={block.text} />
+            {idx < blocks.length - 1 && (
+              <span className="text-2xl text-gray-400">→</span>
+            )}
+          </React.Fragment>
+        ))}
+      </div>
+    </div>
+  );
+
+  const currentTense = tenses[selectedTense];
+  const currentBlocks = currentTense.getBlocks(useIrregular);
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 p-6">
+      <div className="max-w-7xl mx-auto">
+        {/* Header */}
+        <div className="bg-white rounded-xl shadow-lg p-6 mb-6">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <BookOpen className="w-8 h-8 text-blue-600" />
+              <h1 className="text-3xl font-bold text-gray-800">
+                English Sentence Builder
+              </h1>
+            </div>
+            <div className="text-sm text-gray-600">
+              🎯 Aprende inglés de forma visual
+            </div>
+          </div>
+        </div>
+
+        {/* Tense Selector */}
+        <div className="bg-white rounded-xl shadow-lg p-6 mb-6">
+          <label className="block text-lg font-semibold mb-3 text-gray-700">
+            Elige el tiempo verbal:
+          </label>
+          <select
+            value={selectedTense}
+            onChange={(e) => setSelectedTense(e.target.value)}
+            className="w-full p-4 border-4 border-blue-300 rounded-lg text-lg font-bold bg-blue-50 hover:bg-blue-100 transition-colors cursor-pointer mb-4"
+          >
+            {Object.entries(tenses).map(([key, value]) => (
+              <option key={key} value={key}>
+                {value.name}
+              </option>
+            ))}
+          </select>
+
+          {/* Regular/Irregular Toggle */}
+          <div className="flex items-center gap-4 bg-purple-50 p-4 rounded-lg">
+            <Shuffle className="w-6 h-6 text-purple-600" />
+            <label className="flex items-center gap-3 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={useIrregular}
+                onChange={(e) => setUseIrregular(e.target.checked)}
+                className="w-6 h-6 cursor-pointer"
+              />
+              <span className="text-lg font-semibold text-gray-700">
+                {useIrregular ? 
+                  `📘 Verbo irregular: "${currentTense.irregular.base}"` : 
+                  `📗 Verbo regular: "${currentTense.regular.base}"`
+                }
+              </span>
+            </label>
+          </div>
+        </div>
+
+        {/* Legend */}
+        <div className="bg-white rounded-xl shadow-lg p-6 mb-6">
+          <h2 className="text-xl font-bold mb-4 text-gray-800">🎨 ¿Qué significa cada forma?</h2>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            {Object.entries(shapes).map(([key, value]) => (
+              <div key={key} className="flex items-center gap-2">
+                <div className={`w-12 h-12 ${value.color} ${value.shape} shadow-md`}></div>
+                <span className="font-semibold text-gray-700">{value.label}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Usage Explanation */}
+        <div className="bg-gradient-to-r from-blue-100 to-purple-100 rounded-xl shadow-lg p-6 mb-6">
+          <h2 className="text-xl font-bold mb-3 text-gray-800">
+            ¿Cuándo usamos el {currentTense.name}?
+          </h2>
+          <p className="text-lg text-gray-700 leading-relaxed">
+            {currentTense.usage}
+          </p>
+        </div>
+
+        {/* Sentences Display */}
+        <div className="space-y-4">
+          <h2 className="text-2xl font-bold text-gray-800 mb-4">
+            📝 {currentTense.name} - Ejemplos con "{useIrregular ? currentTense.irregular.base : currentTense.regular.base}"
+          </h2>
+          
+          {currentBlocks.affirmative && (
+            <SentenceRow 
+              blocks={currentBlocks.affirmative} 
+              label="✅ Afirmativa" 
+              bgColor="bg-green-50"
+            />
+          )}
+          
+          {currentBlocks.affirmative3rd && (
+            <SentenceRow 
+              blocks={currentBlocks.affirmative3rd} 
+              label="✅ Afirmativa (3ª persona)" 
+              bgColor="bg-green-50"
+            />
+          )}
+          
+          {currentBlocks.affirmativePlural && (
+            <SentenceRow 
+              blocks={currentBlocks.affirmativePlural} 
+              label="✅ Afirmativa (plural)" 
+              bgColor="bg-green-50"
+            />
+          )}
+          
+          {currentBlocks.negative && (
+            <SentenceRow 
+              blocks={currentBlocks.negative} 
+              label="❌ Negativa" 
+              bgColor="bg-red-50"
+            />
+          )}
+          
+          {currentBlocks.negative3rd && (
+            <SentenceRow 
+              blocks={currentBlocks.negative3rd} 
+              label="❌ Negativa (3ª persona)" 
+              bgColor="bg-red-50"
+            />
+          )}
+          
+          {currentBlocks.interrogative && (
+            <SentenceRow 
+              blocks={currentBlocks.interrogative} 
+              label="❓ Interrogativa" 
+              bgColor="bg-yellow-50"
+            />
+          )}
+          
+          {currentBlocks.interrogative3rd && (
+            <SentenceRow 
+              blocks={currentBlocks.interrogative3rd} 
+              label="❓ Interrogativa (3ª persona)" 
+              bgColor="bg-yellow-50"
+            />
+          )}
+        </div>
+
+        {/* Tips Section */}
+        <div className="bg-gradient-to-r from-purple-100 to-blue-100 rounded-xl shadow-lg p-6 mt-6">
+          <h3 className="text-xl font-bold mb-3 text-gray-800">💡 Consejos para aprender mejor</h3>
+          <ul className="space-y-2 text-gray-700 text-lg">
+            <li>🎯 Cada forma geométrica es como una pieza de LEGO: ¡construyes frases!</li>
+            <li>🔄 Las flechas te muestran en qué orden van las palabras</li>
+            <li>🎨 Los colores te ayudan a recordar qué tipo de palabra es cada una</li>
+            <li>📚 Prueba a cambiar entre verbo regular e irregular para ver las diferencias</li>
+            <li>✏️ Intenta crear tus propias frases siguiendo los patrones de colores</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default EnglishVisualBuilder;
